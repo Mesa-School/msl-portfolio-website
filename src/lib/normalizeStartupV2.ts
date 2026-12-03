@@ -69,6 +69,7 @@ type V2StartupData = {
   company_logo: string;
   company_header_image: string;
   sector: { name: string };
+  service_track?: string | null;
   cohort: string;
   location: string;
   two_liner: string;
@@ -113,6 +114,7 @@ export const normalizeStartupV2 = (payload: V2Envelope): StartupData => {
       toProxyUrl(d.company_header_image) ?? d.company_header_image ?? '',
     sector: { name: d.sector?.name ?? 'N/A' },
     cohort: d.cohort,
+    service_track: d.service_track ?? null,
     location: d.location,
     two_liner: d.two_liner,
     tagline: d.tagline,

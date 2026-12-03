@@ -10,11 +10,14 @@ import {
 import { useSearchParams } from 'next/navigation';
 
 import { trackBySlug } from '@/lib/track';
+import type { BusinessModel } from '@/data/portfolioHighlights';
 
 type PortfolioFilterContextType = {
   selectedSectors: string[];
   selectedTracks: string[];
+  selectedModels: BusinessModel[];
   searchTerm: string;
+  toggleModel: (model: BusinessModel) => void;
   setSelectedSectors: (sectors: string[]) => void;
   setSearchTerm: (term: string) => void;
   toggleSector: (sectorName: string) => void;
@@ -37,6 +40,13 @@ export const PortfolioFilterProvider = ({
   const [selectedTracks, setSelectedTracks] =
     useState<string[]>(initialTracks);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedModels, setSelectedModels] = useState<BusinessModel[]>([]);
+
+  const toggleModel = (model: BusinessModel) => {
+    setSelectedModels((prev) =>
+      prev.includes(model) ? prev.filter((m) => m !== model) : [...prev, model],
+    );
+  };
 
   // URL is the single source of truth for the track filter.
   useEffect(() => {
@@ -60,6 +70,7 @@ export const PortfolioFilterProvider = ({
   const clearFilters = () => {
     setSelectedSectors([]);
     setSelectedTracks([]);
+    setSelectedModels([]);
     setSearchTerm('');
   };
 
@@ -68,7 +79,9 @@ export const PortfolioFilterProvider = ({
       value={{
         selectedSectors,
         selectedTracks,
+        selectedModels,
         searchTerm,
+        toggleModel,
         setSelectedSectors,
         setSearchTerm,
         toggleSector,

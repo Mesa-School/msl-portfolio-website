@@ -1,9 +1,14 @@
+'use client';
+
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowUpRight, Lock, Sparkles } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import ImageWithSkeleton from '@/components/ui/ImageWithSkeleton';
+import { trackShortLabel } from '@/lib/track';
+import { cardFunding, highlightFor } from '@/data/portfolioHighlights';
 
 type Founder = {
   id: number | string;
@@ -17,6 +22,14 @@ export type Startup = {
   slug?: string | null;
   name: string;
   summary: string;
+  /** Short one-line pitch; the card prefers this over the longer summary. */
+  tagline?: string | null;
+  /** For startups not in the CRM: the card opens this URL in a new tab instead of a detail page. */
+  externalHref?: string | null;
+  /** The company's own website; the card opens it in a new tab. */
+  website?: string | null;
+  /** Building in stealth: shows a lock instead of a logo and links to "Get in touch". */
+  stealth?: boolean;
   location?: string | null;
   cohort?: string | null;
   sectorName?: string | null;
@@ -40,179 +53,191 @@ const renderInitials = (name: string) =>
     .slice(0, 2)
     .join('');
 
+const Tag = ({ children, tone = 'default' }: { children: React.ReactNode; tone?: 'default' | 'accent' }) => (
+  <span
+    className={
+      tone === 'accent'
+        ? 'rounded-md bg-emerald-400/15 px-2.5 py-1 text-xs font-medium text-emerald-200'
+        : 'rounded-md bg-white/[0.07] px-2.5 py-1 text-xs text-white/70'
+    }
+  >
+    {children}
+  </span>
+);
 
+const CardSkeleton = () => (
+  <article className="flex h-full flex-col gap-4">
+    <Skeleton className="aspect-[16/9] w-full rounded-xl bg-white/[0.05]" />
+    <Skeleton className="h-6 w-36 rounded-md bg-white/[0.06]" />
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-3.5 w-full rounded bg-white/[0.06]" />
+      <Skeleton className="h-3.5 w-2/3 rounded bg-white/[0.06]" />
+    </div>
+    <div className="flex gap-2">
+      <Skeleton className="h-6 w-14 rounded-md bg-white/[0.06]" />
+      <Skeleton className="h-6 w-24 rounded-md bg-white/[0.06]" />
+    </div>
+  </article>
+);
+
+/**
+ * Teaser card in the Antler format: a big logo panel, then name, one line and
+ * a few tags underneath. Deliberately no metrics — a standout number, when
+ * there is one, sits on the panel as a badge; everything else is a reason for
+ * investors to get in touch.
+ */
 export const StartupOverviewCard = ({
   startup,
   isLoading = false,
   basePath = '/portfolio',
 }: StartupOverviewCardProps) => {
   const [isNavigating, setIsNavigating] = useState(false);
-  const router = useRouter();
-  const hasLogo = Boolean(startup.logoUrl);
-  const summary = startup.summary ?? '';
-  const founderNames =
-    startup.founders?.map((founder) => founder.name).filter(Boolean) ?? [];
-  const hasFounders = founderNames.length > 0;
-  const isSingleFounder = founderNames.length === 1;
 
-  const firstNameOf = (full: string) => full.trim().split(/\s+/)[0];
+  if (isLoading) return <CardSkeleton />;
 
-  const { displayedFounders, extraFounderCount } = (() => {
-    const count = founderNames.length;
-    if (count === 0) return { displayedFounders: '', extraFounderCount: 0 };
-    if (count === 1) return { displayedFounders: founderNames[0], extraFounderCount: 0 };
-    if (count === 2) {
-      return {
-        displayedFounders: founderNames.join(' & '),
-        extraFounderCount: 0,
-      };
-    }
-    const shown = Math.min(4, count);
-    const firsts = founderNames.slice(0, shown).map(firstNameOf);
-    return {
-      displayedFounders: `${firsts.slice(0, -1).join(', ')} & ${firsts[firsts.length - 1]}`,
-      extraFounderCount: Math.max(0, count - shown),
-    };
-  })();
+  const highlight = highlightFor(startup.slug);
+  const track = trackShortLabel(startup.serviceTrack);
+  const pitch = startup.tagline?.trim() || startup.summary;
+  // Where a click goes: stealth → "Get in touch"; otherwise the company's own
+  // website, then any external story link, and finally our teaser page.
+  const outbound = startup.stealth ? null : (startup.website ?? startup.externalHref ?? null);
+  const isExternal = Boolean(outbound);
+  const detailHref = startup.stealth
+    ? '/portfolio#contact'
+    : (outbound ?? (startup.slug ? `${basePath}/${startup.slug}` : null));
+  const brand = startup.brandPrimary || 'var(--color-msl-accent)';
+  // Badge = round stage ("Seed"); line under the name = backer and amount.
+  const fundingInfo = cardFunding(highlight);
+  const funded = fundingInfo?.badge ?? null;
+  const raised = fundingInfo?.raised ?? null;
+  const backedBy = fundingInfo?.backedBy ?? null;
 
-  const trackLabel =
-    startup.serviceTrack ?? startup.cohort ?? 'Portfolio';
-  const detailHref = startup.slug ? `${basePath}/${startup.slug}` : null;
-
-  const brandPrimary = startup.brandPrimary;
-  const cardStyle: React.CSSProperties = brandPrimary
-    ? {
-        background: `linear-gradient(135deg, ${brandPrimary}55 0%, ${brandPrimary}1a 40%, var(--color-msl-card) 100%)`,
-      }
-    : { background: 'var(--color-msl-card)' };
-
-  const handleViewDetail = () => {
-    if (detailHref) {
-      setIsNavigating(true);
-      router.push(detailHref);
-    }
-  };
-
-  return (
-    <article
-      className="group relative h-full overflow-hidden rounded-2xl sm:rounded-3xl bg-white/10 text-white transition duration-300 hover:bg-white/10"
-    >
-      <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl bg-linear-to-br from-white/20 via-transparent to-transparent opacity-0 blur-2xl transition duration-500 group-hover:opacity-80" />
+  const body = (
+    <>
+      {/* Logo panel */}
       <div
-        className="relative flex h-full flex-col gap-4 sm:gap-5 rounded-2xl sm:rounded-3xl p-4 sm:p-6"
-        style={cardStyle}
+        className={`relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border transition-colors duration-300 ${
+          funded
+            ? 'border-emerald-300/35 shadow-[0_0_24px_-14px_rgba(52,211,153,0.45)] group-hover:border-emerald-300/60'
+            : 'border-emerald-400/15 group-hover:border-emerald-300/50'
+        }`}
+        style={{
+          // Mesa green wash (the same accent as the hero), fading to near-black.
+          background:
+            'radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--color-msl-accent) 70%, transparent) 0%, color-mix(in srgb, var(--color-msl-accent) 18%, transparent) 55%, transparent 100%), linear-gradient(180deg, #0c1713 0%, #070b0a 100%)',
+        }}
       >
+        {/* Faint grid, echoing the hero background */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        {/* Brand-colour glow behind the logo, stronger on hover */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-500 group-hover:opacity-90"
+          style={{
+            background: `radial-gradient(40% 55% at 50% 55%, color-mix(in srgb, ${brand} 35%, transparent) 0%, transparent 70%)`,
+          }}
+        />
 
-        {/* Sector tag */}
-        <div className="flex flex-wrap items-center gap-2 text-xs sm:absolute sm:right-6 sm:top-6 sm:flex-col sm:items-end">
-          {isLoading ? (
-            <>
-              <Skeleton className="h-6 w-24 rounded-full bg-white/10" />
-              <Skeleton className="h-6 w-20 rounded-full bg-white/10" />
-            </>
-          ) : (
-            <>
-              {startup.sectorName && (
-                <span className="rounded-full text-sm border border-white/15 bg-white/5 px-3 py-1 text-white/80">
-                  {startup.sectorName}
-                </span>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Logo and Title */}
-        <div className="flex items-center gap-3 sm:gap-4 sm:pr-28">
-          {/* Logo container — relative + overflow-hidden required for fill Image */}
-          <div className="relative overflow-hidden shrink-0 h-14 w-14 sm:h-16 sm:w-16 rounded-xl sm:rounded-2xl border-2 border-white/20 bg-white shadow-inner shadow-black/20">
-            {isLoading ? (
-              <Skeleton className="absolute inset-0 rounded-xl sm:rounded-2xl bg-white/10" />
-            ) : hasLogo ? (
-              <ImageWithSkeleton
-                src={startup.logoUrl ?? ''}
-                alt={`${startup.name} logo`}
-                fill
-                className="object-contain"
-                skeletonClassName="rounded-xl sm:rounded-2xl"
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/5">
-                <span className="text-lg sm:text-xl font-semibold text-white/80">
-                  {renderInitials(startup.name)}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1 text-left min-w-0 flex-1">
-            {isLoading ? (
-              <>
-                <Skeleton className="h-3 w-24 rounded-full bg-white/10" />
-                <Skeleton className="h-6 w-40 rounded-lg bg-white/10" />
-              </>
-            ) : (
-              <>
-                <h3 className="text-lg sm:text-xl font-semibold truncate">{startup.name}</h3>
-                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.35em] text-white/45 truncate">
-                  {trackLabel}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Summary */}
-        <div>
-          {isLoading ? (
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-3 w-full rounded bg-white/10" />
-              <Skeleton className="h-3 w-5/6 rounded bg-white/10" />
-              <Skeleton className="h-3 w-2/3 rounded bg-white/10" />
+        <div className="relative h-20 w-20 overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-500 group-hover:scale-[1.06] sm:h-24 sm:w-24">
+          {startup.stealth ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#1f3a30,#05090a)]">
+              <Lock className="h-8 w-8 text-emerald-300/90" />
             </div>
+          ) : startup.logoUrl ? (
+            <ImageWithSkeleton
+              src={startup.logoUrl}
+              alt={`${startup.name} logo`}
+              fill
+              sizes="96px"
+              // Photos (startups not in the CRM) fill the tile; real logos are shown whole.
+              className={isExternal ? "object-cover" : "object-contain"}
+              skeletonClassName="rounded-2xl"
+            />
           ) : (
-            <p className="text-xs sm:text-sm text-white/75 line-clamp-3">{summary}</p>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="mt-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 pt-2">
-          {isLoading ? (
-            <Skeleton className="h-5 w-44 rounded bg-white/10" />
-          ) : (
-            <div className="text-xs sm:text-sm text-white/55 truncate max-w-full">
-              {hasFounders ? (
-                <>
-                  <span className="hidden sm:inline">
-                    {isSingleFounder ? 'Founder: ' : 'Founders: '}
-                  </span>
-                  <span className="sm:hidden">👥 </span>
-                  <span className="text-white/90 truncate">{displayedFounders}</span>
-                  {extraFounderCount > 0 && (
-                    <span className="text-white/45"> +{extraFounderCount} more</span>
-                  )}
-                </>
-              ) : (
-                <span className="text-white/60">—</span>
-              )}
+            <div className="absolute inset-0 flex items-center justify-center bg-msl-card">
+              <span className="text-2xl font-semibold text-white/80">
+                {renderInitials(startup.name)}
+              </span>
             </div>
           )}
-          {isLoading ? (
-            <Skeleton className="h-10 w-full sm:w-32 rounded-full bg-white/10" />
-          ) : detailHref ? (
-            <button
-              onClick={handleViewDetail}
-              disabled={isNavigating}
-              className="w-full sm:w-auto text-center cursor-pointer rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition duration-300 hover:scale-110 bg-white text-[#05070f] disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
-            >
-              {isNavigating ? <Spinner className="size-4" /> : 'View Detail'}
-            </button>
-          ) : (
-            <span className="w-full sm:w-auto text-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs sm:text-sm text-white/60">
-              Details unavailable
-            </span>
-          )}
+        </div>
+
+        {funded && (
+          <span className="absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center rounded-full border border-emerald-300/40 bg-[#07130e]/85 px-3 py-1 text-[11px] font-semibold tracking-[0.02em] text-emerald-200 backdrop-blur-md">
+            <span className="truncate">{funded}</span>
+          </span>
+        )}
+
+        {highlight.banner && (
+          <span className={`absolute ${funded ? 'bottom-3' : 'top-3'} left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-md`}>
+            <Sparkles className="h-3 w-3 shrink-0 text-amber-200" />
+            <span className="truncate">{highlight.banner}</span>
+          </span>
+        )}
+
+        {detailHref && (
+          <span className="absolute right-3 top-3 text-white/0 transition-colors duration-300 group-hover:text-white/80">
+            {isNavigating ? <Spinner className="size-4 text-white/70" /> : <ArrowUpRight className="h-4 w-4" />}
+          </span>
+        )}
+      </div>
+
+      {/* Text */}
+      <div className="flex flex-1 flex-col gap-2 pt-4">
+        <h3 className="text-xl font-semibold leading-tight tracking-[-0.02em] text-white">
+          {startup.name}
+        </h3>
+        {(raised || backedBy) && (
+          <div className="-mt-1 flex flex-col gap-0.5">
+            {raised && <p className="text-[13px] font-semibold text-emerald-300">{raised}</p>}
+            {backedBy && <p className="text-[13px] font-medium text-emerald-200/70">{backedBy}</p>}
+          </div>
+        )}
+        {/* Always two lines tall, so the tags line up across a row */}
+        <p className="line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-white/55">{pitch}</p>
+
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {track && <Tag tone="accent">{track}</Tag>}
+          {startup.sectorName && <Tag>{startup.sectorName}</Tag>}
+          {highlight.businessModel?.map((model) => <Tag key={model}>{model}</Tag>)}
+          {highlight.preRevenue && <Tag>Pre-revenue</Tag>}
+          {highlight.capital === 'bootstrapped' && <Tag>Bootstrapped</Tag>}
+          {highlight.capital === 'vc-fundable' && <Tag>VC-fundable</Tag>}
+          {startup.cohort && <Tag>{startup.cohort}</Tag>}
         </div>
       </div>
-    </article>
+    </>
+  );
+
+  const shell = 'group relative flex h-full flex-col text-white';
+
+  if (!detailHref) {
+    return <article className={shell}>{body}</article>;
+  }
+
+  return (
+    <Link
+      href={detailHref}
+      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      onClick={(e) => {
+        if (isExternal) return;
+        // Only show the spinner for same-tab navigation, not cmd/ctrl-click.
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+          setIsNavigating(true);
+        }
+      }}
+      aria-label={`View ${startup.name}`}
+      className={`${shell} rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-4 focus-visible:ring-offset-msl-page`}
+    >
+      <article className="contents">{body}</article>
+    </Link>
   );
 };

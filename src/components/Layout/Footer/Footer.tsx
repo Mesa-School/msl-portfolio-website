@@ -56,17 +56,17 @@ const Footer = () => {
           <div className="md:col-span-7">
             <Link href="/" className="inline-block group">
               <Image
-                src="/logo-mesa.png"
+                src="/msl-mesa-logo.png"
                 alt="Mesa Startup Lab"
-                width={140}
-                height={56}
+                width={405}
+                height={148}
                 className="h-10 md:h-11 w-auto object-contain rounded-md transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </Link>
             <p className="mt-5 max-w-sm text-[14px] leading-[1.7] text-white/55">
               India&rsquo;s launchpad for the next generation of builders.
-              Backing student and early&#8209;stage founders across D2C, AI,
-              and services.
+              Backing student and early&#8209;stage founders across AI, consumer
+              and consumer services.
             </p>
 
             <a

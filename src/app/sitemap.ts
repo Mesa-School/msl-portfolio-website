@@ -61,12 +61,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.8,
     })),
-    {
-      url: `${SITE_URL}/demo-day`,
-      lastModified: BUILD_DATE,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
   ];
 
   const portfolioSlugs = await fetchAllPortfolioSlugs();

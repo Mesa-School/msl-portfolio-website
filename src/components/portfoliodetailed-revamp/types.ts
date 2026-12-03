@@ -53,6 +53,7 @@ export type StartupData = {
   company_logo: string;
   company_header_image: string;
   sector: { name: string };
+  service_track?: string | null;
   cohort: string;
   location: string;
   two_liner: string;

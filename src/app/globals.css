@@ -147,3 +147,29 @@ body {
 }
 
 
+
+/* "In the news" row: two copies of the list slide left forever, so the loop is seamless. */
+@keyframes press-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.press-marquee {
+  animation: press-marquee 45s linear infinite;
+}
+/* Partner logos slide the other way, a little faster (fewer, smaller tiles). */
+.press-marquee-reverse {
+  animation-direction: reverse;
+  animation-duration: 35s;
+}
+.press-marquee:hover,
+.press-marquee:focus-within {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-marquee { animation: none; }
+}
+
+/* Navbar jump links (Track record / Startups / In the news) glide instead of jumping. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

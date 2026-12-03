@@ -18,16 +18,23 @@ describe('buildPortfolioMetadata', () => {
     expect(m.robots).toBeUndefined();
   });
 
-  it('returns D2C track metadata', () => {
-    const m = buildPortfolioMetadata('d2c');
-    expect(m.title).toBe('D2C Track');
-    expect(m.alternates?.canonical).toBe('/portfolio?track=d2c');
+  it('returns Consumer track metadata', () => {
+    const m = buildPortfolioMetadata('consumer');
+    expect(m.title).toBe('Consumer Track');
+    expect(m.alternates?.canonical).toBe('/portfolio?track=consumer');
   });
 
   it('returns Services track metadata', () => {
     const m = buildPortfolioMetadata('services');
     expect(m.title).toBe('Services Track');
     expect(m.alternates?.canonical).toBe('/portfolio?track=services');
+  });
+
+  it('points old d2c/services links at the new canonical URLs', () => {
+    expect(buildPortfolioMetadata('d2c').alternates?.canonical).toBe('/portfolio?track=consumer');
+    expect(buildPortfolioMetadata('services').alternates?.canonical).toBe(
+      '/portfolio?track=services',
+    );
   });
 
   it('treats an unknown track as base + noindex', () => {

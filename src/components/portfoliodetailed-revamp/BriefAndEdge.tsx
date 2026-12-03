@@ -23,7 +23,7 @@ export const BriefAndEdge = ({
     <section className="mt-9 pt-9 border-t border-white/6 grid grid-cols-12 gap-6 lg:gap-10">
       {hasBrief && (
         <div className={hasEdge ? 'col-span-12 lg:col-span-7' : 'col-span-12'}>
-          <SectionLabel number="02" eyebrow="Premise" title="The brief" brand={brand} />
+          <SectionLabel number="01" eyebrow="Premise" title="The brief" brand={brand} />
           <p className="mt-5 font-display font-light text-[15px] sm:text-[17px] leading-[1.6] tracking-[-0.005em] text-white/85 sm:text-justify hyphens-auto">
             {briefDescription}
           </p>
@@ -32,7 +32,7 @@ export const BriefAndEdge = ({
 
       {hasEdge && (
         <div className={hasBrief ? 'col-span-12 lg:col-span-5' : 'col-span-12'}>
-          <SectionLabel number="03" eyebrow="Product Excitement" title="The edge" brand={brand} />
+          <SectionLabel number="02" eyebrow="Product Excitement" title="The edge" brand={brand} />
           <figure className="mt-5 relative">
             <span
               className="absolute -top-4 -left-1 font-display text-[80px] leading-none opacity-25 select-none pointer-events-none"

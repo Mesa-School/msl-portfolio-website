@@ -2,6 +2,7 @@
 
 import { API_URL } from '@/config/apiUrl';
 import { toStartup, type V2ListPayload } from '@/lib/startupListItem';
+import { fetchWebsites } from '@/lib/startupWebsites';
 import type { Startup } from '@/components/OurStartups/StartupOverviewCard';
 
 export type PaginationData = {
@@ -17,10 +18,13 @@ export type FetchStartupsResult = {
   error?: string;
 };
 
+/** Big enough to load the whole portfolio in one go, so client-side search and filters see every startup. */
+const PAGE_SIZE = 60;
+
 const DEFAULT_PAGINATION: PaginationData = {
   total: 0,
   page: 1,
-  limit: 10,
+  limit: PAGE_SIZE,
   total_pages: 1,
 };
 
@@ -41,7 +45,7 @@ export async function fetchStartupsAction(
 
   const params = new URLSearchParams();
   params.set('page', page.toString());
-  params.set('limit', '10');
+  params.set('limit', String(PAGE_SIZE));
   params.set('published', 'true');
   sectors.forEach((s) => params.append('sector', s));
   if (tracks.length > 0) {
@@ -72,7 +76,12 @@ export async function fetchStartupsAction(
       };
     }
 
-    const startups: Startup[] = payload.data.map(toStartup);
+    // Cards link straight to each company's own website.
+    const websites = await fetchWebsites(payload.data.map((item) => item.slug).filter(Boolean));
+    const startups: Startup[] = payload.data.map((item) => ({
+      ...toStartup(item),
+      website: websites[item.slug] ?? null,
+    }));
 
     return {
       startups,

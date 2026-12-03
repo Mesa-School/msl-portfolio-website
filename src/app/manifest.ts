@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Mesa Startup Lab',
     short_name: 'MSL',
     description:
-      "Mesa Startup Lab is India's launchpad for the next generation of builders — backing student and early-stage founders across D2C, AI, and services.",
+      "Mesa Startup Lab is India's launchpad for the next generation of builders — backing student and early-stage founders across AI, consumer and consumer services.",
     start_url: '/',
     display: 'standalone',
     background_color: '#060a0a',
