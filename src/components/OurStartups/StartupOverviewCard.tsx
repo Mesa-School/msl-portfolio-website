@@ -211,7 +211,6 @@ export const StartupOverviewCard = ({
           {highlight.preRevenue && <Tag>Pre-revenue</Tag>}
           {highlight.capital === 'bootstrapped' && <Tag>Bootstrapped</Tag>}
           {highlight.capital === 'vc-fundable' && <Tag>VC-fundable</Tag>}
-          {startup.cohort && <Tag>{startup.cohort}</Tag>}
         </div>
       </div>
     </>
