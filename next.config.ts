@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   // browsers don't cache the hop permanently if we move it back.
   async redirects() {
     return [
+      // The public Demo Day list was retired in the portfolio revamp; send old
+      // links to the portfolio instead.
+      {
+        source: '/demo-day',
+        destination: '/portfolio',
+        permanent: false,
+      },
       {
         source: '/demo-day/live',
         destination: '/demo-day/vc/live',
@@ -38,6 +45,11 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'res.cloudinary.com',
+      },
+      {
+        // Case-study photos for startups not in the CRM yet (EXTRA_STARTUPS)
+        protocol: 'https',
+        hostname: 'mesaschool.co',
       },
     ],
   },

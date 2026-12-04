@@ -8,8 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // Only the cookie-gated investor portal is blocked. /demo-day itself is
-        // the public Demo Day startup list and must stay crawlable.
+        // Only the cookie-gated investor portal is blocked. (/demo-day itself now
+        // redirects to /portfolio.)
         disallow: ['/api/', '/demo-day/vc/', '/test', '/maintenance'],
       },
     ],

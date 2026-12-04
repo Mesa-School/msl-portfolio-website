@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ViewToggle, viewForPathname } from './ViewToggle';
 
 const NavbarMainSection = () => {
 
@@ -23,7 +22,6 @@ const NavbarMainSection = () => {
 
     const isDetailPage = /^\/(portfolio|ignite)\/[^/]+$/.test(pathname ?? '');
     const backLabel = isIgniteRoute ? 'Back to Ignite' : 'Back to startups';
-    const activeView = viewForPathname(pathname);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -34,11 +32,14 @@ const NavbarMainSection = () => {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const navMenuList = [
-        { id: 1, title: "Home", href: "/" },
-        { id: 2, title: "About", href: "#why-msl" },
-        { id: 3, title: "Portfolio", href: "/portfolio" },
-        { id: 4, title: "Contact", href: "#why-msl" },
+    // Jump links to sections of the portfolio page. Absolute (/portfolio#…) so
+    // they also work from a startup's detail page.
+    const showPortfolioNav = !isIgniteRoute && (pathname?.startsWith('/portfolio') ?? false);
+    const portfolioLinks = [
+        { title: 'Track record', href: '/portfolio#track-record' },
+        { title: 'Startups', href: '/portfolio#startups' },
+        { title: 'In the news', href: '/portfolio#news' },
+        { title: 'Partners', href: '/portfolio#partners' },
     ];
 
     return (
@@ -96,16 +97,44 @@ const NavbarMainSection = () => {
                             className="inline-flex items-center"
                         >
                             <Image
-                                src="/logo-mesa.png"
-                                alt="logo"
-                                width={150}
-                                height={100}
+                                src="/msl-mesa-logo.png"
+                                alt="Mesa Startup Lab"
+                                width={405}
+                                height={148}
+                                priority
                                 className='h-10 md:h-12 w-auto object-contain rounded-md'
                             />
                         </Link>
                     </div>
 
-                    {activeView && <ViewToggle active={activeView} />}
+                    {showPortfolioNav && (
+                        <div className="flex items-center gap-8">
+                            <nav aria-label="Portfolio sections" className="hidden lg:block">
+                                <ul className="flex items-center gap-7">
+                                    {portfolioLinks.map((link) => (
+                                        <li key={link.href}>
+                                            <Link
+                                                href={link.href}
+                                                className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/70 transition-colors duration-200 hover:text-emerald-300"
+                                            >
+                                                {link.title}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                            <Link
+                                href="/portfolio#contact"
+                                className={cn(
+                                    "items-center rounded-full bg-emerald-400 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#04140d] shadow-[0_0_24px_rgba(52,211,153,0.35)] transition hover:bg-emerald-300 hover:shadow-[0_0_32px_rgba(52,211,153,0.5)] sm:px-6 sm:py-2.5 sm:text-[11px]",
+                                    isDetailPage ? "hidden sm:inline-flex" : "inline-flex"
+                                )}
+                            >
+                                Get in touch
+                            </Link>
+                        </div>
+                    )}
+
 
 
                     {/* Nav Links - Center */}

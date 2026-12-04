@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
@@ -31,12 +31,21 @@ type InterestDialogProps = {
   startupName: string;
   startupSlug: string;
   brand: Brand;
+  /**
+   * Optional in-page content rendered inside the dialog root, so it can include
+   * its own <InterestTrigger> buttons alongside the floating one.
+   */
+  children?: ReactNode;
 };
+
+/** Any extra button that should open the interest form. Must sit inside <InterestDialog>. */
+export const InterestTrigger = DialogTrigger;
 
 export const InterestDialog = ({
   startupName,
   startupSlug,
   brand,
+  children,
 }: InterestDialogProps) => {
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -88,6 +97,7 @@ export const InterestDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {children}
       <DialogTrigger asChild>
         <motion.button
           type="button"

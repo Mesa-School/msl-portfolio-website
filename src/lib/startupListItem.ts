@@ -41,6 +41,7 @@ export function toStartup(item: V2ListItem): Startup {
     slug: item.slug ?? null,
     name: item.startup_name ?? 'Untitled Startup',
     summary: item.two_liner ?? item.tagline ?? '',
+    tagline: item.tagline ?? null,
     location: item.location ?? null,
     cohort: item.cohort ?? null,
     sectorName: item.sector_name ?? null,

@@ -4,7 +4,7 @@ import { trackBySlug } from '@/lib/track';
 import { buildPageMetadata as base } from '@/lib/seo';
 
 export const PORTFOLIO_DESCRIPTION =
-  'Explore the Mesa Startup Lab portfolio — student- and early-stage founders building across AI, D2C, and services.';
+  'Explore the Mesa Startup Lab portfolio — student- and early-stage founders building across AI, consumer brands, and consumer services.';
 
 /**
  * Pure metadata builder for the portfolio route.

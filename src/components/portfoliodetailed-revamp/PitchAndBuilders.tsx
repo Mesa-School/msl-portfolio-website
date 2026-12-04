@@ -22,7 +22,7 @@ export const PitchAndBuilders = ({
           <div className="col-span-12 lg:col-span-7">
             <div className="flex items-end justify-between gap-4 mb-5">
               <SectionLabel
-                number="05"
+                number="03"
                 eyebrow="Pitch"
                 title="The 90-second pitch"
                 brand={brand}
@@ -52,7 +52,7 @@ export const PitchAndBuilders = ({
 
         <div className={hasVideo ? 'col-span-12 lg:col-span-5' : 'col-span-12'}>
           <SectionLabel
-            number="05"
+            number="03"
             eyebrow="People"
             title={founders.length > 1 ? 'The builders' : 'The builder'}
             brand={brand}
