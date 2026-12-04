@@ -191,7 +191,24 @@ export const IMPACT_STATS: ImpactStat[] = [
  * Investors who have backed MSL portfolio startups — shown as a
  * "Portfolio startups backed by" row in the impact snapshot.
  */
-export const BACKED_BY: string[] = ['Peak XV', 'Inuka', 'Campus Fund', '8i Ventures'];
+export type Backer = {
+  name: string;
+  /** Logo in /public, already light-on-dark unless `invert` is set. */
+  logo: string;
+  width: number;
+  height: number;
+  /** An icon-only mark: show the name beside it. */
+  mark?: 'circle' | 'plain';
+  /** Dark-on-white artwork: invert it so it reads on the dark panel. */
+  invert?: boolean;
+};
+
+export const BACKED_BY: Backer[] = [
+  { name: 'Peak XV', logo: '/investors/peak-xv.svg', width: 481, height: 101 },
+  { name: 'Inuka', logo: '/investors/inuka.jpg', width: 281, height: 266, mark: 'plain', invert: true },
+  { name: 'Campus Fund', logo: '/investors/campus-fund.png', width: 234, height: 90 },
+  { name: '8i Ventures', logo: '/investors/8i-ventures.png', width: 372, height: 372, mark: 'circle' },
+];
 
 /**
  * Funding wins and milestones to show under the impact numbers.
