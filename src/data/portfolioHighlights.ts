@@ -211,7 +211,7 @@ export type Backer = {
 
 // Same order as the "Who has backed our companies" list in the MSL partnership deck.
 export const BACKED_BY: Backer[] = [
-  { name: 'Campus Fund', logo: '/investors/campus-fund.png', width: 234, height: 90 },
+  { name: 'Campus Fund', logo: '/investors/campus-fund-color.png', width: 2001, height: 764 },
   { name: 'Peak XV', logo: '/investors/peak-xv.svg', width: 481, height: 101 },
   { name: 'BeyondSeed', logo: '/investors/beyondseed-white.png', width: 1473, height: 601 },
   { name: '8i Ventures', logo: '/investors/8i-ventures.png', width: 372, height: 372, mark: 'circle', hideName: true },
