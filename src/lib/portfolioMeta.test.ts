@@ -11,6 +11,11 @@ describe('buildPortfolioMetadata', () => {
     expect(m.robots).toBeUndefined();
   });
 
+  it('uses the page screenshot as the link-preview image', () => {
+    const og = buildPortfolioMetadata(undefined).openGraph as { images: { url: string }[] };
+    expect(og.images[0].url).toMatch(/\/og\/portfolio\.jpg$/);
+  });
+
   it('returns AI track metadata', () => {
     const m = buildPortfolioMetadata('ai');
     expect(m.title).toBe('AI Track');
