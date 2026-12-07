@@ -88,21 +88,17 @@ export const PortfolioImpact = () => {
               </span>
               <span className="h-px w-8 bg-linear-to-l from-transparent to-white/25" />
             </div>
-            <ul className="flex flex-wrap items-center justify-center gap-y-5">
-              {BACKED_BY.map((investor, i) => (
-                <li
-                  key={investor.name}
-                  className={`flex h-12 items-center gap-3 px-5 sm:h-14 sm:px-9 ${
-                    i > 0 ? 'sm:border-l sm:border-white/15' : ''
-                  }`}
-                >
+            {/* Plain gaps, not dividers: the row wraps, and a divider would start the second line */}
+            <ul className="flex max-w-5xl flex-wrap items-center justify-center gap-x-10 gap-y-4 sm:gap-x-14">
+              {BACKED_BY.map((investor) => (
+                <li key={investor.name} className="flex h-12 items-center gap-3 sm:h-14">
                   <Image
                     src={investor.logo}
-                    alt={investor.mark ? '' : investor.name}
+                    alt={investor.mark ? '' : investor.suffix ? investor.name.replace(investor.suffix, '').trim() : investor.name}
                     width={investor.width}
                     height={investor.height}
                     className={`w-auto object-contain opacity-90 ${
-                      investor.mark ? 'h-9 sm:h-11' : 'h-8 sm:h-10'
+                      investor.mark ? 'h-9 sm:h-11' : investor.slim ? 'h-4 sm:h-5' : investor.large ? 'h-11 sm:h-14' : investor.suffix ? 'h-6 sm:h-7' : 'h-8 sm:h-10'
                     } ${investor.mark === 'circle' ? 'rounded-full' : ''} ${
                       investor.invert ? 'mix-blend-screen invert' : ''
                     }`}
@@ -110,6 +106,11 @@ export const PortfolioImpact = () => {
                   {investor.mark && (
                     <span className="whitespace-nowrap text-lg font-semibold tracking-[-0.02em] text-white/85 sm:text-xl">
                       {investor.name}
+                    </span>
+                  )}
+                  {investor.suffix && (
+                    <span className="-ml-1.5 whitespace-nowrap text-lg font-semibold tracking-[-0.02em] text-[#3395FF] sm:text-xl">
+                      {investor.suffix}
                     </span>
                   )}
                 </li>
