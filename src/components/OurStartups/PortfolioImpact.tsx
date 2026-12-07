@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 import {
   BACKED_BY,
   IMPACT_STATS,
@@ -86,15 +88,30 @@ export const PortfolioImpact = () => {
               </span>
               <span className="h-px w-8 bg-linear-to-l from-transparent to-white/25" />
             </div>
-            <ul className="flex flex-wrap items-center justify-center gap-y-2">
+            <ul className="flex flex-wrap items-center justify-center gap-y-5">
               {BACKED_BY.map((investor, i) => (
                 <li
-                  key={investor}
-                  className={`whitespace-nowrap px-3 text-lg font-semibold tracking-[-0.02em] text-white/85 sm:px-8 sm:text-2xl ${
-                    i > 0 ? 'border-l border-white/15' : ''
+                  key={investor.name}
+                  className={`flex h-12 items-center gap-3 px-5 sm:h-14 sm:px-9 ${
+                    i > 0 ? 'sm:border-l sm:border-white/15' : ''
                   }`}
                 >
-                  {investor}
+                  <Image
+                    src={investor.logo}
+                    alt={investor.mark ? '' : investor.name}
+                    width={investor.width}
+                    height={investor.height}
+                    className={`w-auto object-contain opacity-90 ${
+                      investor.mark ? 'h-9 sm:h-11' : 'h-8 sm:h-10'
+                    } ${investor.mark === 'circle' ? 'rounded-full' : ''} ${
+                      investor.invert ? 'mix-blend-screen invert' : ''
+                    }`}
+                  />
+                  {investor.mark && (
+                    <span className="whitespace-nowrap text-lg font-semibold tracking-[-0.02em] text-white/85 sm:text-xl">
+                      {investor.name}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

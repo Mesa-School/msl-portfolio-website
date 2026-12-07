@@ -201,17 +201,16 @@ export const StartupOverviewCard = ({
             {backedBy && <p className="text-[13px] font-medium text-emerald-200/70">{backedBy}</p>}
           </div>
         )}
-        {/* Always two lines tall, so the tags line up across a row */}
-        <p className="line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-white/55">{pitch}</p>
+        {/* Full pitch, wrapped; the tags sit at the bottom so they line up across a row */}
+        <p className="text-[15px] leading-snug text-white/55">{pitch}</p>
 
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
           {track && <Tag tone="accent">{track}</Tag>}
           {startup.sectorName && <Tag>{startup.sectorName}</Tag>}
           {highlight.businessModel?.map((model) => <Tag key={model}>{model}</Tag>)}
           {highlight.preRevenue && <Tag>Pre-revenue</Tag>}
           {highlight.capital === 'bootstrapped' && <Tag>Bootstrapped</Tag>}
           {highlight.capital === 'vc-fundable' && <Tag>VC-fundable</Tag>}
-          {startup.cohort && <Tag>{startup.cohort}</Tag>}
         </div>
       </div>
     </>
