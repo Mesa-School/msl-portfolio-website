@@ -201,13 +201,23 @@ export type Backer = {
   mark?: 'circle' | 'plain';
   /** Dark-on-white artwork: invert it so it reads on the dark panel. */
   invert?: boolean;
+  /** Text after the logo when the artwork is only the parent brand (Razorpay → "Ventures"). */
+  suffix?: string;
+  /** Long, thin wordmark: draw it shorter so it doesn't dwarf the others. */
+  slim?: boolean;
+  /** Small type inside a big mark: draw it taller so the words stay readable. */
+  large?: boolean;
 };
 
+// Same order as the "Who has backed our companies" list in the MSL partnership deck.
 export const BACKED_BY: Backer[] = [
-  { name: 'Peak XV', logo: '/investors/peak-xv.svg', width: 481, height: 101 },
-  { name: 'Inuka', logo: '/investors/inuka.jpg', width: 281, height: 266, mark: 'plain', invert: true },
   { name: 'Campus Fund', logo: '/investors/campus-fund.png', width: 234, height: 90 },
+  { name: 'Peak XV', logo: '/investors/peak-xv.svg', width: 481, height: 101 },
+  { name: 'BeyondSeed', logo: '/investors/beyondseed-white.png', width: 1473, height: 601, large: true },
   { name: '8i Ventures', logo: '/investors/8i-ventures.png', width: 372, height: 372, mark: 'circle' },
+  { name: 'Inuka', logo: '/investors/inuka.jpg', width: 281, height: 266, mark: 'plain', invert: true },
+  { name: 'TechU Ventures', logo: '/investors/techu-ventures.png', width: 550, height: 72, slim: true },
+  { name: 'Razorpay Ventures', logo: '/investors/razorpay.svg', width: 1896, height: 401, suffix: 'Ventures' },
 ];
 
 /**
