@@ -29,12 +29,27 @@ export const OG_IMAGE: NonNullable<
 /** Shared Twitter image descriptor. */
 export const TWITTER_IMAGE = [{ url: OG_IMAGE_URL, alt: `${SITE_NAME} logo` }];
 
+/** A page-specific 1200×630 preview image, path under /public or absolute URL. */
+export type PageImage = { url: string; alt: string };
+
+/** OG + Twitter image blocks for a page image (falls back to the shared logo). */
+function imagesFor(image?: PageImage) {
+  if (!image) return { og: OG_IMAGE, twitter: TWITTER_IMAGE };
+  const url = new URL(image.url, SITE_URL).toString();
+  return {
+    og: [{ url, secureUrl: url, width: 1200, height: 630, type: "image/jpeg", alt: image.alt }],
+    twitter: [{ url, alt: image.alt }],
+  };
+}
+
 /** Title + description + canonical, with the shared OG/Twitter block applied. */
 export function buildPageMetadata(
   title: string,
   description: string,
   canonical: string,
+  image?: PageImage,
 ): Metadata {
+  const images = imagesFor(image);
   return {
     title,
     description,
@@ -46,13 +61,13 @@ export function buildPageMetadata(
       type: "website",
       siteName: SITE_NAME,
       locale: "en_IN",
-      images: OG_IMAGE,
+      images: images.og,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: TWITTER_IMAGE,
+      images: images.twitter,
     },
   };
 }
