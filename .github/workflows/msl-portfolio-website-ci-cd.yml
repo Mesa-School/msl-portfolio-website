@@ -1,0 +1,148 @@
+# msl-portfolio-website-ci-cd: MSL public website (Next.js, msl.mesaschool.co.in) -> AWS EKS (GitOps).
+#
+#   pull request to master : docker build only (nothing is pushed, no AWS access needed).
+#   push to master         : build -> push to ECR -> bump image.tag in mesa-gitops -> Argo CD deploys (auto-sync).
+#
+# The image is built from the repo's own Dockerfile (Next.js standalone, port 8080). The NEXT_PUBLIC_* values have
+# production defaults in the code, so no build-args are needed.
+#
+# Only the default branch deploys (role trust: refs/heads/master in infra environments/prod/06-cicd/terraform.tfvars).
+# The old GCP Cloud Build / Cloud Run trigger for this repo must be disabled BEFORE the pull request is merged.
+#
+# One-time GitHub settings (repo Mesa-School/msl-portfolio-website -> Settings):
+#   Variables : AWS_ROLE_ARN   (output github_actions_role_arns["msl-portfolio-website"] of infra layer 06-cicd)
+#   Secrets   : GITOPS_TOKEN   (fine-grained token, repo Mesa-School/mesa-gitops, permission "Contents: read and write")
+#   Optional variable: GITOPS_UPDATE_MODE = direct (default) | pr
+name: "MSL Portfolio Website - AWS CI/CD"
+run-name: "MSL Portfolio Website - ${{ github.event_name }} on ${{ github.ref_name }}"
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy? true = build, push to ECR and update mesa-gitops (master only). false = only test-build."
+        type: boolean
+        default: true
+
+concurrency:
+  group: msl-portfolio-website-ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  ECR_REPOSITORY: prod-mesaschool/msl-portfolio-website
+  GITOPS_REPO: Mesa-School/mesa-gitops
+
+jobs:
+  docker-build:
+    name: docker-build
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=msl-portfolio-website
+          cache-to: type=gha,scope=msl-portfolio-website,mode=max
+
+  build:
+    name: build-and-push
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy &&
+      contains(fromJSON('["refs/heads/master"]'), github.ref))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=msl-portfolio-website
+          cache-to: type=gha,scope=msl-portfolio-website,mode=max
+
+  deploy-skipped:
+    name: deploy-skipped
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.deploy &&
+      !contains(fromJSON('["refs/heads/master"]'), github.ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::warning title=Deploy skipped::Branch ${{ github.ref_name }} is not allowed to deploy. Run the workflow from master, or use deploy=false."
+
+  gitops:
+    name: update-gitops
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: gitops-mesa-gitops
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          ref: main
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+      - name: Set image tag
+        working-directory: gitops
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          python3 scripts/set-values.py apps/values/msl-portfolio-website.yaml "image.tag=$SHA"
+          git diff --stat
+      - name: Commit (direct push, or pull request)
+        working-directory: gitops
+        env:
+          MODE: ${{ vars.GITOPS_UPDATE_MODE || 'direct' }}
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          SOURCE: ${{ github.repository }}@${{ github.sha }}
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          if git diff --quiet; then echo "gitops already at $SHA - nothing to do"; exit 0; fi
+          git config user.name "mesa-ci-bot"
+          git config user.email "mesa-ci-bot@users.noreply.github.com"
+          git add apps
+          git commit -m "chore(msl-portfolio-website): deploy $SHA" -m "Built from $SOURCE"
+          if [ "$MODE" = "pr" ]; then
+            git push origin "HEAD:refs/heads/ci/msl-portfolio-website-$SHA"
+            gh pr create --repo "$GITOPS_REPO" --base main --head "ci/msl-portfolio-website-$SHA" \
+              --title "chore(msl-portfolio-website): deploy $SHA" --body "Built from $SOURCE. Merge to deploy; revert this PR to roll back."
+          else
+            for i in 1 2 3 4 5; do
+              git push origin HEAD:main && exit 0
+              echo "push rejected (another pipeline pushed first) - rebasing, attempt $i"
+              git pull --rebase origin main
+            done
+            exit 1
+          fi
