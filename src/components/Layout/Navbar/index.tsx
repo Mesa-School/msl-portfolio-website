@@ -16,8 +16,8 @@ const NavbarMainSection = () => {
 
     const logoHref = isIgniteRoute
         ? '/ignite'
-        : pathname?.startsWith('/portfolio')
-            ? '/portfolio'
+        : pathname?.startsWith('/portfolio') || pathname?.startsWith('/alumni')
+            ? pathname.startsWith('/alumni') ? '/alumni' : '/portfolio'
             : '/';
 
     const isDetailPage = /^\/(portfolio|ignite)\/[^/]+$/.test(pathname ?? '');
@@ -34,13 +34,20 @@ const NavbarMainSection = () => {
 
     // Jump links to sections of the portfolio page. Absolute (/portfolio#…) so
     // they also work from a startup's detail page.
-    const showPortfolioNav = !isIgniteRoute && (pathname?.startsWith('/portfolio') ?? false);
-    const portfolioLinks = [
-        { title: 'Track record', href: '/portfolio#track-record' },
-        { title: 'Startups', href: '/portfolio#startups' },
-        { title: 'In the news', href: '/portfolio#news' },
-        { title: 'Partners', href: '/portfolio#partners' },
-    ];
+    const isAlumniRoute = pathname?.startsWith('/alumni') ?? false;
+    const showPortfolioNav = !isIgniteRoute && ((pathname?.startsWith('/portfolio') ?? false) || isAlumniRoute);
+    const portfolioLinks = isAlumniRoute
+        ? [
+            { title: 'Alumni story', href: '/alumni#story' },
+            { title: 'Track record', href: '/alumni#track-record' },
+        ]
+        : [
+            { title: 'Track record', href: '/portfolio#track-record' },
+            { title: 'Startups', href: '/portfolio#startups' },
+            { title: 'In the news', href: '/portfolio#news' },
+        ];
+    const ctaHref = isAlumniRoute ? '/alumni#apply' : '/portfolio#contact';
+    const ctaLabel = isAlumniRoute ? 'Come back and build' : 'Get in touch';
 
     return (
         <div
@@ -109,7 +116,7 @@ const NavbarMainSection = () => {
 
                     {showPortfolioNav && (
                         <div className="flex items-center gap-8">
-                            <nav aria-label="Portfolio sections" className="hidden lg:block">
+                            <nav aria-label="Page sections" className="hidden lg:block">
                                 <ul className="flex items-center gap-7">
                                     {portfolioLinks.map((link) => (
                                         <li key={link.href}>
@@ -123,15 +130,32 @@ const NavbarMainSection = () => {
                                     ))}
                                 </ul>
                             </nav>
+                            {/* Link to the other page, next to the main button. */}
+                            <div className="flex items-center gap-2 sm:gap-3">
                             <Link
-                                href="/portfolio#contact"
+                                href={isAlumniRoute ? '/portfolio' : '/alumni'}
+                                className="inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 transition hover:border-emerald-300/60 hover:text-emerald-300 sm:px-5 sm:py-2.5 sm:text-[11px]"
+                            >
+                                {isAlumniRoute ? 'Portfolio' : 'Alumni'}
+                            </Link>
+                            <Link
+                                href={ctaHref}
                                 className={cn(
-                                    "items-center rounded-full bg-emerald-400 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#04140d] shadow-[0_0_24px_rgba(52,211,153,0.35)] transition hover:bg-emerald-300 hover:shadow-[0_0_32px_rgba(52,211,153,0.5)] sm:px-6 sm:py-2.5 sm:text-[11px]",
+                                    "items-center whitespace-nowrap rounded-full bg-emerald-400 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#04140d] shadow-[0_0_24px_rgba(52,211,153,0.35)] transition hover:bg-emerald-300 hover:shadow-[0_0_32px_rgba(52,211,153,0.5)] sm:px-6 sm:py-2.5 sm:text-[11px]",
                                     isDetailPage ? "hidden sm:inline-flex" : "inline-flex"
                                 )}
                             >
-                                Get in touch
+                                {isAlumniRoute ? (
+                                    <>
+                                        {/* Short label on phones so the button stays on one line. */}
+                                        <span className="sm:hidden">Apply</span>
+                                        <span className="hidden sm:inline">{ctaLabel}</span>
+                                    </>
+                                ) : (
+                                    ctaLabel
+                                )}
                             </Link>
+                            </div>
                         </div>
                     )}
 
