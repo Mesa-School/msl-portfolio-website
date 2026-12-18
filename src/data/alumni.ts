@@ -149,3 +149,28 @@ export const ALUMNI_PHOTOS = {
   stage: { src: '/alumni/res-hero2.jpg', alt: 'Ghazal Alagh in conversation with Dyumna Madan on stage in front of the Mesa School of Business wall' },
   hero: { src: '/alumni/hero-corridor.jpg', alt: 'The lit Mesa logo at the end of a corridor on campus' },
 };
+
+/** Demo Day: same video, cover and visiting VCs as the Demo Day section on mesaschool.co. */
+export const DEMO_DAY = {
+  videoId: 'wTF6DM7GmZU',
+  cover: '/demo-day/cover.webp',
+  title: 'MSL Demo Day: students pitch to India’s top 1% VCs, Class of 2025',
+  stats: [
+    { value: '150+', label: 'VCs on campus' },
+    { value: '20+', label: 'Startups pitched' },
+  ],
+  vcs: [
+    { name: 'Elevation', logo: '/demo-day/elevation.webp' },
+    { name: 'Antler', logo: '/demo-day/antler.webp' },
+    { name: 'Blume', logo: '/demo-day/blume.webp' },
+    { name: 'Titan Capital', logo: '/demo-day/titan-capital.webp' },
+    { name: 'Fireside Ventures', logo: '/demo-day/fireside.webp' },
+    { name: 'Campus Fund', logo: '/demo-day/campus-fund.webp' },
+    { name: 'Waterbridge Ventures', logo: '/demo-day/waterbridge.webp' },
+    { name: 'Spring Marketing Capital', logo: '/demo-day/spring.webp' },
+    { name: 'WTFund', logo: '/demo-day/wtfund.webp' },
+    { name: 'Peer Capital', logo: '/demo-day/peer-capital.webp' },
+    { name: 'Idea Spring Capital', logo: '/demo-day/ideaspring.webp' },
+    { name: 'Huddle Ventures', logo: '/demo-day/huddle.webp' },
+  ],
+};

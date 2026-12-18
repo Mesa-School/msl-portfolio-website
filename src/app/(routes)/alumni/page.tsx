@@ -6,6 +6,7 @@ import {
   AlumniHero,
   AlumniSpotlight,
   CampusMoment,
+  DemoDay,
   HowItWorks,
   MoreStories,
   OperatorEdge,
@@ -40,6 +41,7 @@ export default function AlumniPage() {
           <PortfolioImpact />
         </div>
         <HowItWorks />
+        <DemoDay />
         <AlumniFAQ />
         <AlumniCTA />
       </div>

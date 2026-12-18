@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { DemoDayVideo } from './DemoDayVideo';
 import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 
 import {
@@ -11,6 +12,7 @@ import {
   ALUMNI_PHOTOS,
   WHAT_YOU_GET,
   ALUMNI_APPLY_URL,
+  DEMO_DAY,
 } from '@/data/alumni';
 
 /** Mesa green wash used on the hero-style panels, same as the portfolio page. */
@@ -309,6 +311,44 @@ export const HowItWorks = () => (
         </li>
       ))}
     </ol>
+  </section>
+);
+
+/* ------------------------------------------------------------ Demo Day */
+
+export const DemoDay = () => (
+  <section className="mt-28">
+    <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+      <div className="flex flex-col items-start gap-5">
+        <Eyebrow>Demo Day</Eyebrow>
+        <SectionTitle lead="Mesa" accent="Demo Day." />
+        <p className="max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+          Demo Days are hosted by Mesa Startup Lab: founders building their own ventures pitch to VCs
+          from across the country. Every founder walks away with direct 1:1 feedback from seasoned
+          investors, and the strongest pitches open doors to follow-up meetings and real investment.
+        </p>
+        <dl className="flex flex-wrap gap-3">
+          {DEMO_DAY.stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.06] px-5 py-3.5">
+              <dt className="sr-only">{stat.label}</dt>
+              <dd className="text-2xl font-semibold tracking-[-0.03em] text-emerald-300">{stat.value}</dd>
+              <dd className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <DemoDayVideo videoId={DEMO_DAY.videoId} cover={DEMO_DAY.cover} title={DEMO_DAY.title} />
+    </div>
+
+    <p className="mt-14 font-mono text-[11px] uppercase tracking-[0.24em] text-white/45">Visiting VC partners</p>
+    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+      {DEMO_DAY.vcs.map((vc) => (
+        <li key={vc.name}>
+          {/* Each logo file is already a rounded cream tile. */}
+          <Image src={vc.logo} alt={vc.name} width={570} height={257} sizes="(min-width: 1024px) 180px, 45vw" className="h-auto w-full" />
+        </li>
+      ))}
+    </ul>
   </section>
 );
 
