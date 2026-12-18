@@ -1,33 +1,11 @@
-/**
- * Copy and facts for the /alumni page: a pitch to Mesa alumni in operator jobs
- * to come back and build their company with Mesa Startup Lab.
- *
- * Facts here come from the MSL partnership deck (Dec 2026) and the portfolio
- * data. Anything marked TODO still needs the MSL team to confirm or fill in.
- */
-
-export const ALUMNI_CONTACT = {
-  email: 'msl@mesaschool.co',
-  subject: 'Mesa alum — I want to build with MSL',
-  body: [
-    'Hi MSL team,',
-    '',
-    'Name:',
-    'Mesa batch:',
-    'What I do today (company, role):',
-    'What I want to build, or the problem I can’t stop thinking about:',
-    'Co-founder(s), if any:',
-    '',
-  ].join('\n'),
-};
-
-export const alumniMailto = () =>
-  `mailto:${ALUMNI_CONTACT.email}?subject=${encodeURIComponent(ALUMNI_CONTACT.subject)}&body=${encodeURIComponent(ALUMNI_CONTACT.body)}`;
+/** Where every "Come back and build" button sends alumni: the MSL alumni application form. */
+export const ALUMNI_APPLY_URL = 'https://forms.gle/oMEgniKEqJrV2huS6';
 
 /** The founder story the page is built around. */
 export const ALUMNI_SPOTLIGHT = {
   // TODO: add their company name and a photo.
   label: 'Varun & Raghav · Mesa founding batch',
+  backer: { name: 'Inuka Capital', logo: '/investors/inuka.jpg', width: 281, height: 266 },
   headline: 'Left Stripe. Came back to Mesa. Raised $1.5M.',
   summary:
     'Varun and Raghav are from Mesa’s founding batch. After Mesa, operator years at Stripe showed them how a world-class company ships, sells and scales. Then they came back to Mesa Startup Lab to build their own company, and closed a $1.5M round.',
@@ -103,11 +81,6 @@ export const WHAT_YOU_GET: { title: string; body: string; logos?: PerkLogo[] }[]
   {
     title: '150+ VCs on campus',
     body: 'Investor Day, Demo Day and warm intros to the funds that already back our companies.',
-    logos: [
-      { name: 'Peak XV', src: '/investors/peak-xv.svg', width: 481, height: 101 },
-      { name: 'Campus Fund', src: '/investors/campus-fund-color.png', width: 2001, height: 764 },
-      { name: 'BeyondSeed', src: '/investors/beyondseed-white.png', width: 1473, height: 601 },
-    ],
   },
   {
     title: 'Operators on call',

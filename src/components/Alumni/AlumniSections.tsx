@@ -10,7 +10,7 @@ import {
   OPERATOR_EDGE,
   ALUMNI_PHOTOS,
   WHAT_YOU_GET,
-  alumniMailto,
+  ALUMNI_APPLY_URL,
 } from '@/data/alumni';
 
 /** Mesa green wash used on the hero-style panels, same as the portfolio page. */
@@ -37,7 +37,9 @@ const SectionTitle = ({ lead, accent }: { lead: string; accent?: string }) => (
 
 const PrimaryCTA = ({ children = 'Come back and build' }: { children?: React.ReactNode }) => (
   <a
-    href={alumniMailto()}
+    href={ALUMNI_APPLY_URL}
+    target="_blank"
+    rel="noopener noreferrer"
     className="group inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 py-3 text-sm font-semibold text-[#04140d] shadow-[0_0_32px_rgba(52,211,153,0.35)] transition hover:bg-emerald-300 hover:shadow-[0_0_44px_rgba(52,211,153,0.5)]"
   >
     {children}
@@ -133,6 +135,17 @@ export const AlumniSpotlight = () => (
             {ALUMNI_SPOTLIGHT.headline}
           </h2>
           <p className="max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">{ALUMNI_SPOTLIGHT.summary}</p>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45">Led by</span>
+            {/* Dark logo on a white JPG: inverted and screen-blended so only the mark shows. */}
+            <Image
+              src={ALUMNI_SPOTLIGHT.backer.logo}
+              alt={ALUMNI_SPOTLIGHT.backer.name}
+              width={ALUMNI_SPOTLIGHT.backer.width}
+              height={ALUMNI_SPOTLIGHT.backer.height}
+              className="h-12 w-auto object-contain mix-blend-screen invert"
+            />
+          </div>
           <p className="font-display text-xl italic text-emerald-200/90 sm:text-2xl">Your story could be next.</p>
         </div>
 

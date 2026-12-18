@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import MenuHeader from './MenuHeader'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ALUMNI_APPLY_URL } from '@/data/alumni'
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,7 +47,7 @@ const NavbarMainSection = () => {
             { title: 'Startups', href: '/portfolio#startups' },
             { title: 'In the news', href: '/portfolio#news' },
         ];
-    const ctaHref = isAlumniRoute ? '/alumni#apply' : '/portfolio#contact';
+    const ctaHref = isAlumniRoute ? ALUMNI_APPLY_URL : '/portfolio#contact';
     const ctaLabel = isAlumniRoute ? 'Come back and build' : 'Get in touch';
 
     return (
@@ -140,6 +141,7 @@ const NavbarMainSection = () => {
                             </Link>
                             <Link
                                 href={ctaHref}
+                                {...(isAlumniRoute ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                                 className={cn(
                                     "items-center whitespace-nowrap rounded-full bg-emerald-400 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#04140d] shadow-[0_0_24px_rgba(52,211,153,0.35)] transition hover:bg-emerald-300 hover:shadow-[0_0_32px_rgba(52,211,153,0.5)] sm:px-6 sm:py-2.5 sm:text-[11px]",
                                     isDetailPage ? "hidden sm:inline-flex" : "inline-flex"
