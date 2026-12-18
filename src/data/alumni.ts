@@ -93,16 +93,17 @@ export const WHAT_YOU_GET: { title: string; body: string; logos?: PerkLogo[] }[]
 ];
 
 /** How coming back works. */
-export const HOW_IT_WORKS = [
+export const HOW_IT_WORKS: { step: string; title: string; body: string; href?: string }[] = [
   {
     step: '01',
-    title: 'Write to us',
-    body: 'Tell us what you do today and what you want to build. An idea is great; a problem you can’t stop thinking about is enough.',
+    title: 'Fill the MSL Inroads form',
+    body: 'Your first step. Tell us what you do today and what you want to build. An idea is great; a problem you can’t stop thinking about is enough.',
+    href: ALUMNI_APPLY_URL,
   },
   {
     step: '02',
     title: 'Founder-led selection',
-    body: 'You meet founders, not a form. Around 300 teams apply each cohort and about 8% get in.',
+    body: 'Then you meet founders, not a panel. Around 300 teams apply each cohort and about 8% get in.',
   },
   {
     step: '03',

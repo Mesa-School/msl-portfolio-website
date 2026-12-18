@@ -210,8 +210,8 @@ export const OperatorEdge = () => (
 export const MoreStories = () => (
   <section className="mt-28">
     <div className="flex flex-col items-start gap-4">
-      <Eyebrow>More founders</Eyebrow>
-      <SectionTitle lead="They came back to build." accent="Then they raised." />
+      <Eyebrow>Other outcomes</Eyebrow>
+      <SectionTitle lead="A glimpse of our" accent="other outcomes." />
     </div>
     <ul className="mt-10 grid gap-4 md:grid-cols-2">
       {ALUMNI_STORIES.map((story) => (
@@ -308,6 +308,17 @@ export const HowItWorks = () => (
           </span>
           <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{s.title}</h3>
           <p className="text-[15px] leading-relaxed text-white/55">{s.body}</p>
+          {s.href && (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-emerald-300 transition hover:text-emerald-200"
+            >
+              Open the form
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          )}
         </li>
       ))}
     </ol>
