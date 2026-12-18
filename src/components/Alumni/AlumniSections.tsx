@@ -269,19 +269,19 @@ export const WhatYouGet = () => (
           <h3 className="relative text-lg font-semibold tracking-[-0.02em] text-white">{item.title}</h3>
           <p className="relative mb-6 mt-2 text-[15px] leading-relaxed text-white/55">{item.body}</p>
           {item.logos && (
-            <ul className="relative mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/[0.06] pt-5">
+            <ul className="relative mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-3 border-t border-white/[0.06] pt-5">
               {item.logos.map((logo) => (
-                <li key={logo.name} className="flex items-center gap-2 opacity-80 transition-opacity group-hover:opacity-100">
+                <li key={logo.name} className="flex items-center gap-1.5 opacity-80 transition-opacity group-hover:opacity-100">
                   <Image
                     src={logo.src}
                     alt={logo.mark ? '' : logo.name}
                     width={logo.width}
                     height={logo.height}
                     // Marks are square icons; wordmarks get less height the wider they are.
-                    style={{ height: logo.mark ? 16 : Math.round(52 / Math.sqrt(logo.width / logo.height)) }}
+                    style={{ height: logo.mark ? 14 : Math.round(52 / Math.sqrt(logo.width / logo.height)) }}
                     className="w-auto object-contain"
                   />
-                  {logo.mark && <span className="whitespace-nowrap text-[12.5px] font-medium text-white/70">{logo.name}</span>}
+                  {logo.mark && <span className="whitespace-nowrap text-[12px] font-medium text-white/70">{logo.name}</span>}
                 </li>
               ))}
             </ul>

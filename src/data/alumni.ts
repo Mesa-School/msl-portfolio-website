@@ -67,11 +67,11 @@ export const WHAT_YOU_GET: { title: string; body: string; logos?: PerkLogo[] }[]
   },
   {
     title: 'Up to $40K in AI credits',
-    body: 'Per team, through Google Cloud, Anthropic and Microsoft.',
+    body: 'Per team, through Google Cloud, Anthropic and Microsoft Azure.',
     logos: [
       { name: 'Google Cloud', src: '/brands/googlecloud.svg', width: 24, height: 24, mark: true },
       { name: 'Anthropic', src: '/brands/anthropic.svg', width: 24, height: 24, mark: true },
-      { name: 'Microsoft', src: '/brands/microsoft.svg', width: 24, height: 24, mark: true },
+      { name: 'Microsoft Azure', src: '/brands/microsoft.svg', width: 24, height: 24, mark: true },
     ],
   },
   {
@@ -87,8 +87,8 @@ export const WHAT_YOU_GET: { title: string; body: string; logos?: PerkLogo[] }[]
     body: 'Growth and product specialists, weekly AI workshops, build-a-thons and on-call AI specialists.',
   },
   {
-    title: 'Space and runway',
-    body: 'A workspace on campus, and a stipend in the post-programme fellowship.',
+    title: 'A place to build',
+    body: 'Access to the MSL Building Zone, a big workspace on campus for founders to build every day.',
   },
 ];
 
