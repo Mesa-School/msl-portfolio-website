@@ -21,6 +21,8 @@ export const metadata: Metadata = buildPageMetadata(
   'Come back and build',
   'For Mesa alumni in operator jobs: come back to Mesa Startup Lab and build your company, with a senior founder as mentor, AI credits, grants and 150+ VCs on campus.',
   '/alumni',
+  // Link previews (WhatsApp, LinkedIn, X) show the page's hero.
+  { url: '/og/alumni.jpg', alt: 'Mesa Startup Lab for alumni: You left to learn how it’s built. Come back and build it.' },
 );
 
 /** Pitch to Mesa alumni working operator jobs: come back and build with MSL. */
