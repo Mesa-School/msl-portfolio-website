@@ -21,6 +21,8 @@ export type StartupHighlight = {
   funding?: {
     /** Lead or notable investor(s), e.g. "BeyondSeed" */
     by?: string;
+    /** `by` led the round: the card says "Led by X" instead of "Backed by X". */
+    led?: boolean;
     /** Optional amount, e.g. "₹1Cr" — only if verified and strong */
     amount?: string;
     /** Round stage, e.g. "Pre-seed", "Seed", "Pre-Series A", "Series A" */
@@ -54,8 +56,8 @@ export const STARTUP_HIGHLIGHTS: Record<string, StartupHighlight> = {
   fyn: { funding: { by: 'BeyondSeed', amount: '₹1Cr', stage: 'Seed' } },
   'mumbai-pav-company': { funding: { by: 'Campus Fund', amount: '₹9Cr', stage: 'Pre-Series A' } },
   noklu: { funding: { by: 'Nikhil Kamath', amount: '~₹14Cr', stage: 'Pre-Seed' } },
-  'stealth-1': { funding: { amount: '$1.5M', stage: 'Pre-Seed' } },
-  'stealth-2': { funding: { amount: '$1M', stage: 'Pre-Seed' } },
+  'stealth-1': { funding: { by: 'Inuka Capital', led: true, amount: '$1.5M', stage: 'Pre-Seed' } },
+  'stealth-2': { funding: { by: 'Peak XV', led: true, amount: '$2M', stage: 'Pre-Seed' } },
   // Add verified entries here.
 };
 
@@ -77,21 +79,21 @@ export function cardFunding(
   h: StartupHighlight,
 ): { badge: string; raised: string | null; backedBy: string | null } | null {
   if (!h.funding) return null;
-  const { by, amount, stage } = h.funding;
+  const { by, led, amount, stage } = h.funding;
   // Same format on every funded card: "Raised Y" on the first line under the
   // name, "Backed by X" on the second (each shown when known).
   return {
     badge: stage ?? backedLabel(h)!,
     raised: amount ? `Raised ${amount}` : null,
-    backedBy: by ? `Backed by ${by}` : null,
+    backedBy: by ? `${led ? 'Led' : 'Backed'} by ${by}` : null,
   };
 }
 
 /** Full line for a startup's own page, e.g. "Seed · Raised ₹1Cr · Backed by BeyondSeed". */
 export function fundingLabel(h: StartupHighlight): string | null {
   if (!h.funding) return null;
-  const { by, amount, stage } = h.funding;
-  const parts = [stage, amount ? `Raised ${amount}` : null, by ? `Backed by ${by}` : null].filter(Boolean);
+  const { by, led, amount, stage } = h.funding;
+  const parts = [stage, amount ? `Raised ${amount}` : null, by ? `${led ? 'Led' : 'Backed'} by ${by}` : null].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Backed';
 }
 
